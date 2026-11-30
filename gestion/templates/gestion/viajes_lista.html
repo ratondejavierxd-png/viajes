@@ -1,0 +1,44 @@
+{% extends "gestion/base.html" %}
+{% block titulo %}Viajes{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Viajes</h1>
+  {% if es_gestor %}<a class="btn btn-primary" href="{% url 'viaje_crear' %}">Nuevo viaje</a>{% endif %}
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4">
+    <select class="form-select" name="destino">
+      <option value="">Todos los destinos</option>
+      {% for d in destinos %}
+        <option value="{{ d.pk }}" {% if destino_actual == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3"><input class="form-control" type="date" name="desde" value="{{ desde }}"></div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Filtrar</button></div>
+</form>
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover mb-0 align-middle">
+  <thead><tr><th>Título</th><th>Destino</th><th>Salida</th><th>Regreso</th><th>Precio</th><th>Cupos disp.</th><th></th></tr></thead>
+  <tbody>
+  {% for v in page_obj %}
+    <tr>
+      <td>{{ v.titulo }}</td>
+      <td>{{ v.destino.nombre }}</td>
+      <td>{{ v.fecha_salida|date:"d/m/Y" }}</td>
+      <td>{{ v.fecha_regreso|date:"d/m/Y" }}</td>
+      <td>${{ v.precio }}</td>
+      <td>{{ v.cupos_disponibles }} / {{ v.cupos_totales }}</td>
+      <td class="text-end">
+        {% if es_gestor %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'viaje_editar' v.pk %}">Editar</a>{% endif %}
+        {% if es_admin %}<a class="btn btn-sm btn-outline-danger" href="{% url 'viaje_eliminar' v.pk %}">Eliminar</a>{% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7" class="text-muted">No hay viajes con esos filtros.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% include "gestion/_paginacion.html" %}
+{% endblock %}

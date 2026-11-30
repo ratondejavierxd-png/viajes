@@ -1,0 +1,34 @@
+{% extends "gestion/base.html" %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Mi perfil</h1>
+<div class="row g-3">
+  <div class="col-md-5"><div class="card shadow-sm"><div class="card-body">
+    <h2 class="h5">Datos de la cuenta</h2>
+    <p class="mb-1"><strong>Usuario:</strong> {{ user.get_username }}</p>
+    <p class="mb-3"><strong>Rol:</strong> {{ perfil.get_rol_display }}</p>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'cambiar_password' %}">Cambiar contraseña</a>
+  </div></div></div>
+  <div class="col-md-7"><div class="card shadow-sm"><div class="card-body">
+    <h2 class="h5">Editar información</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for campo in form_usuario %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+          {{ campo }}
+          {% for error in campo.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      {% for campo in form_perfil %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+          {{ campo }}
+          {% for error in campo.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <button class="btn btn-primary">Guardar cambios</button>
+    </form>
+  </div></div></div>
+</div>
+{% endblock %}

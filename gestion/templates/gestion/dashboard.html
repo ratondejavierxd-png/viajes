@@ -1,0 +1,48 @@
+{% extends "gestion/base.html" %}
+{% block titulo %}Panel principal{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-4">Panel principal</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card text-bg-primary"><div class="card-body">
+    <div class="small">Destinos activos</div><div class="display-6">{{ total_destinos }}</div>
+  </div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-bg-info"><div class="card-body">
+    <div class="small">Viajes próximos</div><div class="display-6">{{ viajes_proximos }}</div>
+  </div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-bg-warning"><div class="card-body">
+    <div class="small">Reservas pendientes</div><div class="display-6">{{ reservas_pendientes }}</div>
+  </div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-bg-success"><div class="card-body">
+    <div class="small">Reservas confirmadas</div><div class="display-6">{{ reservas_confirmadas }}</div>
+  </div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-body">
+    <h2 class="h5">Reservas por estado</h2>
+    <canvas id="grafico" height="160"></canvas>
+  </div></div></div>
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-body">
+    <h2 class="h5">Reservas recientes</h2>
+    <ul class="list-group list-group-flush">
+      {% for r in recientes %}
+        <li class="list-group-item">#{{ r.pk }} · {{ r.viaje.titulo }} ({{ r.viaje.destino.nombre }}) · {{ r.get_estado_display }}</li>
+      {% empty %}
+        <li class="list-group-item text-muted">Aún no hay reservas.</li>
+      {% endfor %}
+    </ul>
+  </div></div></div>
+</div>
+
+{{ grafico|json_script:"datos-grafico" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const datos = JSON.parse(document.getElementById('datos-grafico').textContent);
+  new Chart(document.getElementById('grafico'), {
+    type: 'bar',
+    data: { labels: datos.labels, datasets: [{ label: 'Reservas', data: datos.datos }] },
+    options: { plugins: { legend: { display: false } } }
+  });
+</script>
+{% endblock %}

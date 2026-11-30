@@ -1,0 +1,13 @@
+{% extends "gestion/base.html" %}
+{% block titulo %}Eliminar{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Confirmar eliminación</h1>
+<div class="card shadow-sm"><div class="card-body">
+  <p>¿Seguro que quieres eliminar <strong>{{ objeto }}</strong>? Esta acción no se puede deshacer.</p>
+  <form method="post" action="{{ accion_url }}">
+    {% csrf_token %}
+    <button class="btn btn-danger">Eliminar</button>
+    <a class="btn btn-secondary" href="{% url cancelar_url %}">Cancelar</a>
+  </form>
+</div></div>
+{% endblock %}

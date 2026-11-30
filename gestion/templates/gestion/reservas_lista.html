@@ -1,0 +1,57 @@
+{% extends "gestion/base.html" %}
+{% block titulo %}Reservas{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Reservas</h1>
+  <a class="btn btn-primary" href="{% url 'reserva_crear' %}">Nueva reserva</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4">
+    <select class="form-select" name="estado">
+      <option value="">Todos los estados</option>
+      {% for valor, etiqueta in estados %}
+        <option value="{{ valor }}" {% if estado_actual == valor %}selected{% endif %}>{{ etiqueta }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Filtrar</button></div>
+</form>
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover mb-0 align-middle">
+  <thead><tr><th>#</th><th>Usuario</th><th>Viaje</th><th>Pasajeros</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  {% for r in page_obj %}
+    <tr>
+      <td>{{ r.pk }}</td>
+      <td>{{ r.usuario.get_username }}</td>
+      <td>{{ r.viaje.titulo }} ({{ r.viaje.destino.nombre }})</td>
+      <td>{{ r.cantidad_pasajeros }}</td>
+      <td>{{ r.get_estado_display }}</td>
+      <td class="text-end">
+        {% if es_gestor %}
+          <form method="post" action="{% url 'reserva_estado' r.pk %}" class="d-flex gap-1 justify-content-end">
+            {% csrf_token %}
+            <select name="estado" class="form-select form-select-sm w-auto">
+              {% for valor, etiqueta in estados %}
+                <option value="{{ valor }}" {% if valor == r.estado %}selected{% endif %}>{{ etiqueta }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-sm btn-outline-primary">Cambiar</button>
+          </form>
+        {% elif r.estado != "cancelada" %}
+          <form method="post" action="{% url 'reserva_cancelar' r.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger">Cancelar</button>
+          </form>
+        {% endif %}
+        {% if es_admin %}<a class="btn btn-sm btn-outline-danger" href="{% url 'reserva_eliminar' r.pk %}">Eliminar</a>{% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-muted">No hay reservas.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% include "gestion/_paginacion.html" %}
+{% endblock %}
